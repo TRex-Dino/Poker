@@ -60,6 +60,7 @@ const chapter = {
     frames: [
       {
         label: "Глубокий стек",
+        cue: {"label": "Стек соперника до рейза", "units": 60, "total": 60, "unit": "ББ"},
         scene: {
           hero: "BTN",
           hand: ["5♠", "5♦"],
@@ -85,6 +86,7 @@ const chapter = {
       },
       {
         label: "Короткий стек",
+        cue: {"label": "Стек соперника до рейза", "units": 12, "total": 60, "unit": "ББ"},
         scene: {
           hero: "BTN",
           hand: ["5♠", "5♦"],

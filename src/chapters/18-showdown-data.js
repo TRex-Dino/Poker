@@ -21,6 +21,7 @@ const chapter = {
     frames: [
       {
         label: "Скрытых блефов · 0",
+        cue: {"label": "Блефы среди 6 скрытых ставок по условию", "units": 0, "total": 6},
         scene: {
           hero: "BB",
           hand: ["Q♦", "8♦"],
@@ -50,6 +51,7 @@ const chapter = {
       },
       {
         label: "Скрытых блефов · 2",
+        cue: {"label": "Блефы среди 6 скрытых ставок по условию", "units": 2, "total": 6},
         scene: {
           hero: "BB",
           hand: ["Q♦", "8♦"],

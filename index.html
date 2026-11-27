@@ -1421,46 +1421,36 @@ th {
   padding: 0 0 16px;
 }
 
-.frame-picker {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 0 0 11px;
+/* Both examples stay visible, with seats anchored to the dealer button. */
+.comparison-pair,.comparison-answers {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));
+  gap:14px;
 }
-
-.frame-picker button,.compare {
-  font-weight: 650;
-  border: 1px solid #acbbc9;
-  border-radius: 7px;
-  color: var(--ink);
-  background: #fff;
-  padding: 7px 12px;
-}
-
-.frame-picker button[aria-pressed=true] {
-  background: #263c56;
-  color: white;
-  border-color: #263c56;
-}
-
-.picture-layout {
-  display: grid;
-  grid-template-columns: minmax(0,1.25fr) minmax(210px,.75fr);
-  align-items: start;
-  gap: 18px;
-}
-
-.prediction {
-  padding: 15px 0;
-}
-
-.prediction h2 {
-  font-size: clamp(19px,2.2vw,27px);
-  line-height: 1.2;
-  margin: 0 0 15px;
-}
-
+.example-table {min-width:0}
+.example-table h2 {font-size:clamp(18px,2vw,24px);margin:0 0 6px}
+.example-table .felt {padding:12px;border-radius:12px}
+.example-table .surface {height:clamp(157px,15vw,198px)}
+.example-table .scene-street {background:none;border:0;border-bottom:1px dotted;color:#fff;font-weight:700;padding:0}
+.example-table .player small {white-space:normal;max-width:98px}
+.example-table .player.folded {border-style:dashed}
+.example-table .hole {margin-left:0}
+.example-table .chance,.count-cue,.shown-hand {margin:8px 0}
+.shown-hand,.count-cue>div:first-child {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.shown-hand .card {width:32px;height:43px;font-size:19px}
+.pot-parts {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:8px 0;font-size:14px}
+.pot-parts>div {display:flex;width:100%;height:12px;gap:2px}
+.pot-parts i:first-child {background:#346889;border-radius:4px 0 0 4px}
+.pot-parts i:last-child {background:#b87529;border-radius:0 4px 4px 0}
+.count-cue b {white-space:nowrap}
+.unit-marks {display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.unit-marks i {width:9px;height:9px;background:#d2dce5;border-radius:2px}
+.unit-marks .on {background:#326b83}
+.shared-conditions,.comparison-answers {margin-top:12px}
+.prediction {padding:12px 14px;background:#e9eff3;border-radius:9px;min-width:0}
+.prediction h3 {font-size:16px;margin:0 0 6px}
+.prediction .predict-question {font-weight:650;margin-top:8px}
+.scene-notes summary {font-weight:650}
 .reveal summary {
   font-weight: 700;
   color: #254771;
@@ -1517,10 +1507,6 @@ th {
   background: #346889;
 }
 
-.compare {
-  margin-top: 12px;
-  text-align: left;
-}
 
 .quick-notes {
   display: grid;
@@ -1639,20 +1625,6 @@ th {
 }
 
 @media(max-width:700px) {
-  .picture-layout {
-    grid-template-columns: minmax(0,1fr);
-    gap: 7px;
-  }
-  .prediction {
-    padding: 6px 0;
-  }
-  .prediction h2 {
-    margin: 0 0 5px;
-    font-size: 20px;
-  }
-  .frame-picker button,.compare {
-    font-size: 14px;
-  }
   .mast nav {
     column-gap: 12px;
     row-gap: 0;
@@ -1662,12 +1634,6 @@ th {
   }
   .quick-notes {
     gap: 6px;
-  }
-  .picture .surface {
-    height: 180px;
-  }
-  .frame-picker {
-    margin-bottom: 7px;
   }
 }
 
@@ -1821,16 +1787,17 @@ const { nfmt } = modules[2];
 const markers=[[50,91],[14,76],[14,24],[50,9],[86,24],[86,76]];
 const threePlaces=[[50,91],[15,25],[85,25]];
 const defaultHand = ['K♣', '8♦'];
-function felt({hero='BTN',hand=defaultHand,pot=300,actions={},boardCards=[],blind='100 / 200',stack='30 ББ',street='Префлоп',count=6,note='',potLabel='В банке'}={}){
+function felt({hero='BTN',hand=defaultHand,pot=300,actions={},boardCards=[],blind='100 / 200',stack='30 ББ',street='Префлоп',count=6,note='',potLabel='В банке'}={}, {comparison=false}={}){
  const all = tableSeats(count);
  const places=count===2?[[50,91],[50,8]]:count===3?threePlaces:count===4?[[50,91],[15,47],[50,8],[85,47]]:markers;
- const index=all.indexOf(hero);
+ const index=all.indexOf(comparison?'BTN':hero);
  const spots=all.map((pos,i)=>{
   const [x,y]=places[(i-index+all.length)%all.length];
   const action=actions[pos]||'';
   return `<button type="button" data-definition="${pos}" data-seats="${count}" title="${pos} · ${seatText(pos,count)}" class="player ${pos===hero?'hero-seat':''} ${isFolded(action)?'folded':''}" style="left:${x}%;top:${y}%"><b>${pos==='BTN'?'<i class="seat-dealer" aria-label="Кнопка дилера">D</i>':''}${pos===hero?'Вы · ':''}${count===2&&pos==='BTN'?'BTN/SB':pos}</b>${action?'<small>'+action+'</small>':''}</button>`;
  }).join('');
- return `<figure class="felt"><div class="felt-top"><strong>${street}</strong><span><span class="seat-stat">${tableCount(all,actions,hero)}</span><br>${blind}</span></div>${streetStrip(boardCards)}<div class="surface"><div class="rail"></div>${spots}<div class="center"><span class="pot-label">${potLabel}</span><b class="pot-value"><i class="chip"></i>${typeof pot==='number'?nfmt(pot):pot}</b>${boardCards.length?cards(boardCards):''}</div></div><div class="hole">${cards(hand)}<div><b>${hero} · ${seatText(hero,count)}</b><small>${stack}</small></div></div>${note?'<figcaption>'+note+'</figcaption>':''}<div class="table-tools">Нажми на место или этап, чтобы узнать, что он означает.</div></figure>`;
+ const stage=comparison?`<button class="scene-street" type="button" data-definition="${streetNames[streetLengths.indexOf(boardCards.length)]}">${street}</button>`:`<strong>${street}</strong>`;
+ return `<figure class="felt"><div class="felt-top">${stage}<span><span class="seat-stat">${tableCount(all,actions,hero)}</span><br>${blind}</span></div>${comparison?'':streetStrip(boardCards)}<div class="surface"><div class="rail"></div>${spots}<div class="center"><span class="pot-label">${potLabel}</span><b class="pot-value"><i class="chip"></i>${typeof pot==='number'?nfmt(pot):pot}</b>${boardCards.length?cards(boardCards):''}</div></div><div class="hole">${cards(hand)}<div><b>${hero} · ${seatText(hero,count)}</b><small>${stack}</small></div></div>${note&&!comparison?'<figcaption>'+note+'</figcaption>':''}${comparison?'':'<div class="table-tools">Нажми на место или этап, чтобы узнать, что он означает.</div>'}</figure>`;
 }
 function board(hand,community,pot,bet=''){
  return felt({hand,boardCards:community,pot,street:['','','','Флоп','Тёрн','Ривер'][community.length],blind:'задача по банку',stack:'против одного соперника',actions:{BB:bet?'ставит '+bet:'в игре',UTG:'сброс',HJ:'сброс',CO:'сброс',SB:'сброс'},potLabel:'Банк до ставки',note:bet?'Ставка соперника '+bet+' фишек.':''});
@@ -2512,6 +2479,7 @@ const chapter = {
     frames: [
       {
         label: "Глубокий стек",
+        cue: {"label": "Стек соперника до рейза", "units": 60, "total": 60, "unit": "ББ"},
         scene: {
           hero: "BTN",
           hand: ["5♠", "5♦"],
@@ -2537,6 +2505,7 @@ const chapter = {
       },
       {
         label: "Короткий стек",
+        cue: {"label": "Стек соперника до рейза", "units": 12, "total": 60, "unit": "ББ"},
         scene: {
           hero: "BTN",
           hand: ["5♠", "5♦"],
@@ -2792,6 +2761,7 @@ const chapter = {
     frames: [
       {
         label: "Малая ставка",
+        cue: { call: 500 },
         scene: {
           hero: "BTN",
           hand: ["A♥", "J♠"],
@@ -2820,6 +2790,7 @@ const chapter = {
       },
       {
         label: "Крупная ставка",
+        cue: { call: 1000 },
         scene: {
           hero: "BTN",
           hand: ["A♥", "J♠"],
@@ -3092,6 +3063,7 @@ const chapter = {
     frames: [
       {
         label: "Против пары",
+        cue: {"label": "Показанные карты соперника", "cards": ["K♠", "Q♦"]},
         scene: {
           hero: "BTN",
           hand: ["A♥", "5♥"],
@@ -3120,6 +3092,7 @@ const chapter = {
       },
       {
         label: "Против сета",
+        cue: {"label": "Показанные карты соперника", "cards": ["K♠", "K♦"]},
         scene: {
           hero: "BTN",
           hand: ["A♥", "5♥"],
@@ -3302,6 +3275,7 @@ const chapter = {
     frames: [
       {
         label: "Редко блефует",
+        cue: {"label": "Блефы из 10 ставок", "units": 2, "total": 10},
         scene: {
           hero: "BTN",
           hand: ["A♥", "J♠"],
@@ -3331,6 +3305,7 @@ const chapter = {
       },
       {
         label: "Чаще блефует",
+        cue: {"label": "Блефы из 10 ставок", "units": 4, "total": 10},
         scene: {
           hero: "BTN",
           hand: ["A♥", "J♠"],
@@ -3835,6 +3810,7 @@ const chapter = {
     frames: [
       {
         label: "Недорогой колл",
+        cue: { call: 400 },
         scene: {
           hero: "BTN",
           hand: ["8♠", "7♠"],
@@ -3864,6 +3840,7 @@ const chapter = {
       },
       {
         label: "Меньше ставка",
+        cue: { call: 200 },
         scene: {
           hero: "BTN",
           hand: ["8♠", "7♠"],
@@ -4151,6 +4128,7 @@ const chapter = {
     frames: [
       {
         label: "Малый часто сдаётся",
+        cue: {"label": "Как часто малый блайнд сбросит", "percent": 80},
         scene: {
           hero: "BTN",
           hand: ["A♣", "7♦"],
@@ -4180,6 +4158,7 @@ const chapter = {
       },
       {
         label: "Малый защищается",
+        cue: {"label": "Как часто малый блайнд сбросит", "percent": 50},
         scene: {
           hero: "BTN",
           hand: ["A♣", "7♦"],
@@ -4748,6 +4727,7 @@ const chapter = {
     frames: [
       {
         label: "Узкий олл-ин",
+        cue: {"label": "Шанс валетов против олл-ина", "percent": 36},
         scene: {
           hero: "BTN",
           hand: ["J♥", "J♠"],
@@ -4777,6 +4757,7 @@ const chapter = {
       },
       {
         label: "Больше слабых рук",
+        cue: {"label": "Шанс валетов против олл-ина", "percent": 48},
         scene: {
           hero: "BTN",
           hand: ["J♥", "J♠"],
@@ -5015,6 +4996,7 @@ const chapter = {
     frames: [
       {
         label: "Сдаётся в 25%",
+        cue: {"label": "Соперник сбросит на олл-ин", "percent": 25},
         scene: {
           hero: "BB",
           hand: ["5♥", "5♠"],
@@ -5044,6 +5026,7 @@ const chapter = {
       },
       {
         label: "Сдаётся в 65%",
+        cue: {"label": "Соперник сбросит на олл-ин", "percent": 65},
         scene: {
           hero: "BB",
           hand: ["5♥", "5♠"],
@@ -5591,6 +5574,7 @@ const chapter = {
     frames: [
       {
         label: "Большой часто платит",
+        cue: {"label": "Большой блайнд сбросит вслед за малым", "percent": 40},
         scene: {
           hero: "BTN",
           hand: ["6♣", "5♣"],
@@ -5620,6 +5604,7 @@ const chapter = {
       },
       {
         label: "Большой чаще сдаётся",
+        cue: {"label": "Большой блайнд сбросит вслед за малым", "percent": 65},
         scene: {
           hero: "BTN",
           hand: ["6♣", "5♣"],
@@ -5887,6 +5872,7 @@ const chapter = {
     frames: [
       {
         label: "Сбросит в 20%",
+        cue: {"label": "Соперник сбросит на ставку", "percent": 20},
         scene: {
           hero: "BTN",
           hand: ["A♥", "5♥"],
@@ -5916,6 +5902,7 @@ const chapter = {
       },
       {
         label: "Сбросит в 40%",
+        cue: {"label": "Соперник сбросит на ставку", "percent": 40},
         scene: {
           hero: "BTN",
           hand: ["A♥", "5♥"],
@@ -6455,6 +6442,7 @@ const chapter = {
     frames: [
       {
         label: "60% побед",
+        cue: {"label": "Шанс победы в раздаче", "percent": 60},
         scene: {
           hero: "BB",
           hand: ["A♥", "Q♠"],
@@ -6482,6 +6470,7 @@ const chapter = {
       },
       {
         label: "75% побед",
+        cue: {"label": "Шанс победы в раздаче", "percent": 75},
         scene: {
           hero: "BB",
           hand: ["A♥", "Q♠"],
@@ -6729,6 +6718,7 @@ const chapter = {
     frames: [
       {
         label: "Скрытых блефов · 0",
+        cue: {"label": "Блефы среди 6 скрытых ставок по условию", "units": 0, "total": 6},
         scene: {
           hero: "BB",
           hand: ["Q♦", "8♦"],
@@ -6758,6 +6748,7 @@ const chapter = {
       },
       {
         label: "Скрытых блефов · 2",
+        cue: {"label": "Блефы среди 6 скрытых ставок по условию", "units": 2, "total": 6},
         scene: {
           hero: "BB",
           hand: ["Q♦", "8♦"],
@@ -7310,6 +7301,7 @@ const chapter = {
     frames: [
       {
         label: "Выигрышных карт · 12",
+        cue: {"label": "Выигрышные карты из 46 неизвестных", "units": 12, "total": 46},
         scene: {
           hero: "BB",
           hand: ["9♦", "8♦"],
@@ -7339,6 +7331,7 @@ const chapter = {
       },
       {
         label: "Выигрышных карт · 11",
+        cue: {"label": "Выигрышные карты из 46 неизвестных", "units": 11, "total": 46},
         scene: {
           hero: "BB",
           hand: ["9♦", "8♦"],
@@ -7969,135 +7962,21 @@ initJournal();return buildReport();
 return { previousCourse };
 })();
 
-// src/ui/glossary.js
-modules[33] = (() => {
-const { tableSeats, seatGuide } = modules[1];
-const { lessons } = modules[29];
-
-const glossary=[
- ...Object.entries(seatGuide).map(([key,[name,ex]])=>[key+' · '+name,{UTG:'under the gun утг ранняя',HJ:'hijack хайджек средняя хиджек',CO:'cutoff катофф катоф ко',BTN:'button баттон батон дилер д',SB:'small blind сб',BB:'big blind бб большой блайнд'}[key],ex]),
- ['Префлоп','preflop до флопа','Общих карт пока 0. У каждого участника две закрытые карты. Первый круг ставок.'],
- ['Флоп','flop','Первые 3 общие карты открывают сразу. Идёт следующий круг ставок.'],
- ['Тёрн','turn терн','К первым трём добавляют 4-ю общую карту. До конца останется одна карта.'],
- ['Ривер','river ривэр','Открыли 5-ю, последнюю общую карту. Остался последний круг ставок.'],
- ['Фолд / пас','fold сброс фолдить сбрасывать','Сбросить карты и выйти из этой раздачи. Уже вложенные фишки остаются в банке.'],
- ['Чек','check пропуск','Передать ход бесплатно. Так можно сделать, если сейчас нечего доплачивать.'],
- ['Колл','call коллировать уравнять оплатить','Уравнять ставку. Если у тебя уже внесено 200, а соперник повысил до 500, доплата равна 300.'],
- ['Бет / рейз','bet raise бетсайзинг сайзинг повышение','Бет открывает ставки на улице, рейз повышает уже сделанную ставку. «До 600» означает всего 600 от тебя в этом круге.'],
- ['Лимп','limp лимпер лимперы','Войти до флопа за сумму большого блайнда, когда ещё никто не повысил.'],
- ['3-бет / 4-бет','3bet 4bet трибет три-бет ререйз переставить','До флопа блайнд 200 → первый рейз до 500 → 3-бет до 1 500 → 4-бет до 3 500. Цифры в названиях обозначают порядок повышения.'],
- ['Пуш / олл-ин','push shove ва-банк all-in оллин','Поставить все оставшиеся фишки. Рестил — попытка забрать банк повторным повышением против игрока, который мог открыться со слабой рукой.'],
- ['Анте / BBA','big blind ante бба мёртвые фишки','Анте добавляется в начальный банк. При BBA один такой взнос за стол делает большой блайнд. Анте не засчитывают в цену его колла.'],
- ['Стек','stack эффективный глубина','Фишки игрока. Если у тебя 50 ББ, а у одного соперника 20 ББ, между вами можно разыграть по 20 ББ. Это эффективный стек.'],
- ['Диапазон','range спектр рендж','Набор возможных рук игрока. После его действий одни руки становятся вероятнее других.'],
- ['Эквити','equity доля банка','Средняя доля банка при вскрытии против заданных рук. Без дележей 30% эквити означает примерно 30 побед из 100.'],
- ['Шансы банка','pot odds цена колла порог','Нужная для колла доля итогового банка. В центре уже 1 500 со ставкой соперника, доплатить 500: 500 / (1 500 + 500) = 25%.'],
- ['EV','ев матожидание ожидание chipEV чипев','Средний результат одного решения с учётом всех исходов. Получать 200 в половине случаев и терять 100 в остальных означает в среднем +50 фишек.'],
- ['SPR','спр stack to pot ratio','Отношение эффективного остатка к банку. Можно вложить ещё по 30 ББ при банке 10 ББ: SPR = 3.'],
- ['ICM','исм айсиэм баббл выплаты','Модель переводит турнирные стеки в ожидаемые призовые с учётом выплат за места. На границе призов риск потерять все фишки особенно дорог.'],
- ['Аут / дро','out draw гатшот флеш-дро стрит-дро','Дро — пока незавершённая комбинация. Аут — карта, помогающая догнать соперника. Для расчёта победы учитывай, какие улучшения действительно выигрывают.'],
- ['Кикер','kicker','Дополнительная карта, которая может решить спор при одинаковой паре. На столе A-7-4-3-2 пара тузов с королём обыгрывает пару тузов с дамой.'],
- ['Контбет','c-bet cbet ставка продолжения баррель','Ставка на флопе того, кто последним повышал до флопа. Вторая ставка того же игрока на тёрне часто называется вторым баррелем.'],
- ['Блеф-кетчер','bluff catcher блефкетчер блеф-кэтчер','Рука, с которой можно выиграть против блефа, но которая проигрывает ставкам соперника на добор.'],
- ['Блокер','blocker блокеры','Твоя карта исключает сочетания у соперника. Если A♠ у тебя, у соперника не может быть флеша с A♠.'],
- ['Натс','nuts натсы натсовый','Лучшая возможная комбинация на данном столе. На следующей общей карте она может поменяться.'],
- ['Пара / сет','pair set тройка карманная пара','С Q♣ Q♦ у вас пара ещё до флопа. Если выйдет Q♥, получите сет — три дамы, две из которых у вас в руке.'],
- ['Стрит','straight последовательность','Пять карт подряд по рангу. С 8♠ 7♠ на 6♦ 9♣ K♥ любая пятёрка или десятка закроет стрит.'],
- ['Флеш','flush флэш масть','Пять карт одной масти. С A♥ 5♥ на K♥ 8♥ 2♣ у вас четыре червы, до флеша нужна ещё одна.'],
- ['Фулл-хаус','full house фулл','Тройка и пара в лучших пяти картах. Три короля и две двойки побеждают любой флеш.'],
- ['СНГ / MTT','снг sit and go sng мтт многостоловый турнир','СНГ — турнир, который начинается, когда наберутся участники. MTT — многостоловый турнир. Оба термина описывают формат игры.'],
- ['Чек-рейз','check raise чекрейз','Вы пропустили ход, соперник поставил, вы повышаете его ставку в том же круге торговли.'],
- ['Полярный диапазон','полярный поляризация','Очень сильные руки для добора и слабые руки для блефа. С руками средней силы игрок в этом примере чекает.'],
- ['Добор / вэлью','value велью оплата','Ставка, которую готова уравнять более слабая рука. Сравни размер ставки и вероятность получить оплату.'],
- ['Хедз-ап','heads up HU один на один','Два игрока остались в раздаче. Если и сам стол рассчитан на двоих, кнопка ставит малый блайнд и ходит первой до флопа.'],
- ['VPIP / PFR','впип пфр статистика наблюдения','VPIP — доля раздач, где игрок добровольно вложил фишки до флопа. PFR — доля всех раздач, где он повышал до флопа.'],
- ['Обозначения рук','suited offsuit s o K8o AJs T9s','s — одной масти, o — разных мастей. K8o может быть K♣ 8♦. T обозначает десятку, J — валета, Q — даму, K — короля, A — туза.'],
- ['GTO / солвер','гто solver равновесие','Солвер рассчитывает стратегию для заданной модели игры. GTO — стратегия равновесия в такой модели.'],
- ['Мультипот','multiway многосторонний банк','В раздаче трое или больше. Чтобы чистый блеф сразу выиграл банк, сбросить должны все соперники.']
-];
-
-const normalizeTerm=s=>String(s).toLowerCase().replaceAll('ё','е').trim();
-function bindGlossary(){
-const termDialog=document.createElement('dialog');
-termDialog.className='terms-dialog';termDialog.setAttribute('aria-labelledby','terms-heading');
-termDialog.innerHTML='<form method="dialog"><h2 id="terms-heading">Словарь за столом</h2><button class="ghost" aria-label="Закрыть словарь">Закрыть ×</button></form><label class="lookup">Найти слово или место<input type="search" placeholder="Например, HJ или ривер"></label><div class="term-results"></div>';
-document.body.append(termDialog);
-termDialog.addEventListener('keydown',event=>{
- if(event.key==='Escape'){event.preventDefault();termDialog.close();}
-});
-const lookup=termDialog.querySelector('input');
-const room=document.createElement('div');
-room.className='seat-lookup';
-termDialog.querySelector('.lookup').after(room);
-let lookupSeats=6;
-function seatMap(search){
- const seats = tableSeats(lookupSeats);
- const coords={2:[[50,14],[50,84]],3:[[50,14],[84,75],[16,75]],4:[[18,25],[82,25],[82,75],[18,75]],6:[[15,28],[50,14],[85,28],[85,73],[50,84],[15,73]]}[seats.length];
- room.innerHTML='<small>Места в порядке хода до общих карт</small><div class="mini-felt">'+seats.map((seat,i)=>`<button type="button" data-find-seat="${seat}" aria-pressed="${search.toUpperCase()===seat}" style="left:${coords[i][0]}%;top:${coords[i][1]}%">${i+1} · ${seat==='BTN'&&seats.length===2?'BTN/SB':seat}</button>`).join('')+'</div>';
-}
-room.addEventListener('click',e=>{const b=e.target.closest('[data-find-seat]');if(!b)return;lookup.value=b.dataset.findSeat;listTerms(lookup.value);room.querySelector('[data-find-seat="'+lookup.value+'"]').focus();});
-function listTerms(search){
- const words=normalizeTerm(search).split(/\s+/).filter(Boolean);
- const exact=glossary.find(row=>normalizeTerm(row[0].split(' · ')[0])===normalizeTerm(search));
- const list=exact?[exact]:glossary.filter(row=>words.every(word=>normalizeTerm(row.join(' ')).includes(word)));
- const showMap=!words.length||Object.keys(seatGuide).some(seat=>list.some(row=>row[0].startsWith(seat+' · ')));
- room.hidden=!showMap;if(showMap)seatMap(search);
- const detail=(name,meaning)=>{
-  if(lookupSeats===2&&name.startsWith('BTN ·'))return 'При двух игроках здесь одновременно кнопка D и малый блайнд. До флопа ходит первым, после флопа — последним.';
-  if(lookupSeats===2&&name.startsWith('BB ·'))return 'Второй из двух игроков. До флопа отвечает после кнопки, после открытия общих карт действует первым.';
-  if(lookupSeats===4&&name.startsWith('UTG ·'))return 'При четырёх игроках на этом столе это первое место до флопа, непосредственно перед кнопкой.';
-  return meaning;
- };
- termDialog.querySelector('.term-results').innerHTML=list.map(([name,,meaning])=>`<div><h3>${name}</h3><p>${detail(name,meaning)}</p></div>`).join('')||'<p>Такого слова в словаре пока нет. Попробуй ввести его начало.</p>';
-}
-lookup.addEventListener('input',()=>listTerms(lookup.value));
-function openDefinition(word=''){
- lookup.value=word;listTerms(word);
- termDialog.showModal();lookup.focus();termDialog.scrollTop=0;
-}
-document.addEventListener('click',e=>{
- const def=e.target.closest('[data-definition]');
- if(def){lookupSeats=Number(def.dataset.seats)||6;openDefinition(def.dataset.definition);}
- if(e.target===termDialog){const r=termDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)termDialog.close();}
-});
-}
-
-const inlineTerm=/(?<![\p{L}\d])(?:UTG|HJ|CO|BTN|SB|BB|BBA|SPR|ICM|EV|VPIP|PFR|GTO|ривер(?:е|а|у|ом)?|т[её]рн(?:е|а|у|ом)?|флоп(?:е|а|у|ом)?|префлоп(?:е|а|у|ом)?)(?![\p{L}\d])/giu;
-function markWords(main){
- const candidates=main.querySelectorAll('.chapter>div>p,.deep p,.brief p,.study-case p,.quiz h3,.quiz .feedback,.verdict p,.felt figcaption');
- for(const container of candidates){
-  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT),nodes=[];
-  while(walker.nextNode())if(!walker.currentNode.parentElement.closest('a,button,summary,textarea'))nodes.push(walker.currentNode);
-  for(const node of nodes){
-   const str=node.nodeValue,matches=[...str.matchAll(inlineTerm)];if(!matches.length)continue;
-   const frag=document.createDocumentFragment();let offset=0;
-   for(const m of matches){const name=m[0],btn=document.createElement('button');btn.type='button';btn.className='word-help';btn.dataset.definition=name.replace(/(ривер|т[её]рн|флоп)(е|а|у|ом)$/iu,'$1');btn.textContent=name;frag.append(str.slice(offset,m.index),btn);offset=m.index+name.length;}
-   frag.append(str.slice(offset));node.replaceWith(frag);
-  }
- }
-}
-function chapterWords(n){
- return `<details class="local-terms"><summary>Слова этой главы</summary><dl class="hand-terms">${lessons[n-1].quick.terms.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><button type="button" class="ghost" data-definition="">Найти другое слово</button></details>`;
-}
-
-return { bindGlossary, markWords, chapterWords };
-})();
-
 // src/ui/visual-story.js
-modules[34] = (() => {
+modules[33] = (() => {
 const { record, save } = modules[4];
 const { lessons } = modules[29];
 const { felt } = modules[3];
-const { nfmtPercent } = modules[2];
-const { markWords } = modules[33];
+const { nfmt, nfmtPercent } = modules[2];
+const { cards } = modules[0];
 
-function chosenFrame(n){return record.visualStory?.[n]?.selected===1?1:0;}
 function logFrame(n,index,revealed=false){
  const story=record.visualStory??={};
  const chapter=story[n]??={selected:index,opened:[],viewed:[]};
- chapter.selected=index;
  const list=revealed?chapter.opened:chapter.viewed;
- if(!list.includes(index))list.push(index);
+ if(list.includes(index))return;
+ if(revealed)chapter.selected=index;
+ list.push(index);
  save();
 }
 
@@ -8109,35 +7988,67 @@ function visualReport(){
   return 'Глава '+n+'. '+[0,1].filter(i=>v.viewed.includes(i)||v.opened.includes(i)).map(i=>frames[i].label+(v.opened.includes(i)?' (открыл разбор)':' (посмотрел стол)')).join(', ');
  })];
 }
-function picture(n){
- const g=lessons[n-1].quick,i=chosenFrame(n),f=g.frames[i];
- return `<section class="picture" aria-label="Наглядная раздача"><div class="frame-picker" role="group" aria-label="Сравнить условия">${g.frames.map((v,j)=>`<button type="button" data-frame="${j}" aria-pressed="${j===i}">${v.label}</button>`).join('')}</div><div class="picture-layout">${felt(f.scene)}<div class="prediction"><h2>${f.question}</h2><details class="reveal" data-chapter="${n}" data-index="${i}"><summary>Показать решение</summary><div class="solution"><strong>${f.formula}</strong>${(f.meters||[]).map(([label,val])=>`<div class="chance"><div>${label}<b>${nfmtPercent(val)}%</b></div><meter max="100" value="${val}" aria-label="${label}"></meter></div>`).join('')}<p>${f.result}</p></div></details><button type="button" class="compare" data-frame="${1-i}">Сравнить · ${g.frames[1-i].label} →</button></div></div></section>`;
+function scale(label,value){
+ return `<div class="chance"><div>${label}<b>${nfmtPercent(value)}%</b></div><meter max="100" value="${value}" aria-label="${label}"></meter></div>`;
+}
+
+function tableExample(frame,n,i){
+ const cue=frame.cue;
+ let illustrated='';
+ if(cue?.call!==undefined){
+  const pot=frame.scene.pot,call=cue.call;
+  illustrated=`<div class="pot-parts"><span>Уже в банке <b>${nfmt(pot)}</b></span><span>Доплата <b>${nfmt(call)}</b></span><div aria-hidden="true"><i style="flex:${pot}"></i><i style="flex:${call}"></i></div></div>`;
+ }else if(cue?.cards)illustrated=`<div class="shown-hand">${cue.label} ${cards(cue.cards)}</div>`;
+ else if(cue?.units!==undefined){
+  const value=cue.unit?cue.units+' '+cue.unit:cue.units+' из '+cue.total;
+  illustrated=`<div class="count-cue"><div>${cue.label}<b>${value}</b></div><div class="unit-marks" aria-hidden="true">${Array.from({length:cue.total},(_,j)=>`<i class="${j<cue.units?'on':''}"></i>`).join('')}</div></div>`;
+ }else if(cue)illustrated=scale(cue.label,cue.percent);
+ return `<section class="example-table" data-story-scene="${i}" data-chapter="${n}" aria-label="${frame.label}">
+ <h2>${frame.label}</h2>${felt(frame.scene,{comparison:true})}${illustrated}</section>`;
+}
+
+function prediction(frame,n,i,sharedNote){
+ return `<section class="prediction"><h3>${frame.label}</h3>
+ ${!sharedNote&&frame.scene.note?`<p>${frame.scene.note}</p>`:''}
+ <p class="predict-question">${frame.question}</p>
+ <details class="reveal" data-chapter="${n}" data-index="${i}"><summary>Показать решение</summary>
+ <div class="solution"><strong>${frame.formula}</strong>${(frame.meters||[]).map(([label,val])=>scale(label,val)).join('')}<p>${frame.result}</p></div></details></section>`;
 }
 
 function simpleTheory(n){
  const g=lessons[n-1].quick;
- return picture(n)+`<div class="quick-notes">${g.notes.map(([h,p])=>`<section><h3>${h}</h3><p>${p}</p></section>`).join('')}</div><dl class="hand-terms">${g.terms.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+ const sharedNote=g.frames[0].scene.note===g.frames[1].scene.note?g.frames[0].scene.note:'';
+ return `<section class="picture" aria-label="Сравнение двух раздач">
+ <div class="comparison-pair">${g.frames.map((f,i)=>tableExample(f,n,i)).join('')}</div>
+ ${sharedNote?`<p class="shared-conditions">${sharedNote}</p>`:''}
+ <div class="comparison-answers">${g.frames.map((f,i)=>prediction(f,n,i,sharedNote)).join('')}</div></section>
+ <details class="scene-notes"><summary>Пояснения и слова главы</summary><div class="quick-notes">${g.notes.map(([h,p])=>`<section><h3>${h}</h3><p>${p}</p></section>`).join('')}</div><dl class="hand-terms">${g.terms.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></details>`;
 }
 
-function bindVisualStory(main, route){
-main.addEventListener('toggle',e=>{
- const detail=e.target;
- if(detail.matches?.('details.reveal')&&detail.open)logFrame(Number(detail.dataset.chapter),Number(detail.dataset.index),true);
-},true);
-document.addEventListener("click", e=>{
- const picker=e.target.closest('[data-frame]');
- if(!picker)return;
- const n=route().n;logFrame(n,chosenFrame(n));logFrame(n,Number(picker.dataset.frame));
- const slot=main.querySelector('.picture');slot.outerHTML=picture(n);markWords(main);
- main.querySelector('.frame-picker [aria-pressed=true]').focus({preventScroll:true});
-});
+function bindVisualStory(main){
+ main.addEventListener('toggle',event=>{
+  const detail=event.target;
+  if(detail.matches?.('details.reveal')&&detail.open)logFrame(Number(detail.dataset.chapter),Number(detail.dataset.index),true);
+ },true);
+ const observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting,intersectionRatio} of entries){
+   if(isIntersecting&&intersectionRatio>=0.45){
+    logFrame(Number(target.dataset.chapter),Number(target.dataset.storyScene));
+    observer.unobserve(target);
+   }
+  }
+ },{threshold:0.45});
+ return ()=>{
+  observer.disconnect();
+  main.querySelectorAll('[data-story-scene]').forEach(table=>observer.observe(table));
+ };
 }
 
 return { simpleTheory, visualReport, bindVisualStory };
 })();
 
 // src/exercises/training.js
-modules[35] = (() => {
+modules[34] = (() => {
 const { record, save } = modules[4];
 const { lessonLink } = modules[29];
 const { felt } = modules[3];
@@ -8299,14 +8210,14 @@ return { training, trainingReport, bindTraining };
 })();
 
 // src/course/report.js
-modules[36] = (() => {
+modules[35] = (() => {
 const { record, answered, describeAnswer, doneCount, hasDrawDraft, isRight } = modules[31];
 const { diagnostics, draws, lessonLink, lessons, questions, tasks } = modules[29];
 const { defaultHand } = modules[3];
 const { previousCourse } = modules[32];
 const { escapeText, nfmtOrText } = modules[2];
-const { visualReport } = modules[34];
-const { trainingReport } = modules[35];
+const { visualReport } = modules[33];
+const { trainingReport } = modules[34];
 
 function reportContext(id){
  const { chapter, task } = tasks.get(id) || {};
@@ -8406,7 +8317,7 @@ return { reportContext, buildReport, exportPanel, reviewPage, bindReport };
 })();
 
 // src/exercises/quiz.js
-modules[37] = (() => {
+modules[36] = (() => {
 const { record, reasoningField } = modules[31];
 const { questions } = modules[29];
 
@@ -8419,10 +8330,10 @@ return { quiz };
 })();
 
 // src/exercises/diagnosis.js
-modules[38] = (() => {
+modules[37] = (() => {
 const { diagnostics, lessonLink, lessons } = modules[29];
 const { record, answered } = modules[31];
-const { quiz } = modules[37];
+const { quiz } = modules[36];
 
 function diagnosis(){
  const ids=diagnostics.map(d=>d[0]);
@@ -8437,7 +8348,7 @@ return { diagnosis };
 })();
 
 // src/exercises/draw.js
-modules[39] = (() => {
+modules[38] = (() => {
 const { record, reasoningField } = modules[31];
 const { draws } = modules[29];
 const { escapeText, nfmt } = modules[2];
@@ -8475,12 +8386,12 @@ return { draw, getForm, drawEvaluation };
 })();
 
 // src/exercises/interactions.js
-modules[40] = (() => {
+modules[39] = (() => {
 const { diagnostics, lessons, questions, tasks } = modules[29];
 const { recordAnswer, clearQuestions, isRight } = modules[31];
 const { record, save } = modules[4];
-const { buildReport } = modules[36];
-const { drawEvaluation, getForm } = modules[39];
+const { buildReport } = modules[35];
+const { drawEvaluation, getForm } = modules[38];
 
 function invalidateDraw(main, id) {
   delete record.answers[id];
@@ -8573,15 +8484,129 @@ function bindExercises(main, { route, sidebar, render, focusControl }) {
 return { bindExercises };
 })();
 
+// src/ui/glossary.js
+modules[40] = (() => {
+const { tableSeats, seatGuide } = modules[1];
+const { lessons } = modules[29];
+
+const glossary=[
+ ...Object.entries(seatGuide).map(([key,[name,ex]])=>[key+' · '+name,{UTG:'under the gun утг ранняя',HJ:'hijack хайджек средняя хиджек',CO:'cutoff катофф катоф ко',BTN:'button баттон батон дилер д',SB:'small blind сб',BB:'big blind бб большой блайнд'}[key],ex]),
+ ['Префлоп','preflop до флопа','Общих карт пока 0. У каждого участника две закрытые карты. Первый круг ставок.'],
+ ['Флоп','flop','Первые 3 общие карты открывают сразу. Идёт следующий круг ставок.'],
+ ['Тёрн','turn терн','К первым трём добавляют 4-ю общую карту. До конца останется одна карта.'],
+ ['Ривер','river ривэр','Открыли 5-ю, последнюю общую карту. Остался последний круг ставок.'],
+ ['Фолд / пас','fold сброс фолдить сбрасывать','Сбросить карты и выйти из этой раздачи. Уже вложенные фишки остаются в банке.'],
+ ['Чек','check пропуск','Передать ход бесплатно. Так можно сделать, если сейчас нечего доплачивать.'],
+ ['Колл','call коллировать уравнять оплатить','Уравнять ставку. Если у тебя уже внесено 200, а соперник повысил до 500, доплата равна 300.'],
+ ['Бет / рейз','bet raise бетсайзинг сайзинг повышение','Бет открывает ставки на улице, рейз повышает уже сделанную ставку. «До 600» означает всего 600 от тебя в этом круге.'],
+ ['Лимп','limp лимпер лимперы','Войти до флопа за сумму большого блайнда, когда ещё никто не повысил.'],
+ ['3-бет / 4-бет','3bet 4bet трибет три-бет ререйз переставить','До флопа блайнд 200 → первый рейз до 500 → 3-бет до 1 500 → 4-бет до 3 500. Цифры в названиях обозначают порядок повышения.'],
+ ['Пуш / олл-ин','push shove ва-банк all-in оллин','Поставить все оставшиеся фишки. Рестил — попытка забрать банк повторным повышением против игрока, который мог открыться со слабой рукой.'],
+ ['Анте / BBA','big blind ante бба мёртвые фишки','Анте добавляется в начальный банк. При BBA один такой взнос за стол делает большой блайнд. Анте не засчитывают в цену его колла.'],
+ ['Стек','stack эффективный глубина','Фишки игрока. Если у тебя 50 ББ, а у одного соперника 20 ББ, между вами можно разыграть по 20 ББ. Это эффективный стек.'],
+ ['Диапазон','range спектр рендж','Набор возможных рук игрока. После его действий одни руки становятся вероятнее других.'],
+ ['Эквити','equity доля банка','Средняя доля банка при вскрытии против заданных рук. Без дележей 30% эквити означает примерно 30 побед из 100.'],
+ ['Шансы банка','pot odds цена колла порог','Нужная для колла доля итогового банка. В центре уже 1 500 со ставкой соперника, доплатить 500: 500 / (1 500 + 500) = 25%.'],
+ ['EV','ев матожидание ожидание chipEV чипев','Средний результат одного решения с учётом всех исходов. Получать 200 в половине случаев и терять 100 в остальных означает в среднем +50 фишек.'],
+ ['SPR','спр stack to pot ratio','Отношение эффективного остатка к банку. Можно вложить ещё по 30 ББ при банке 10 ББ: SPR = 3.'],
+ ['ICM','исм айсиэм баббл выплаты','Модель переводит турнирные стеки в ожидаемые призовые с учётом выплат за места. На границе призов риск потерять все фишки особенно дорог.'],
+ ['Аут / дро','out draw гатшот флеш-дро стрит-дро','Дро — пока незавершённая комбинация. Аут — карта, помогающая догнать соперника. Для расчёта победы учитывай, какие улучшения действительно выигрывают.'],
+ ['Кикер','kicker','Дополнительная карта, которая может решить спор при одинаковой паре. На столе A-7-4-3-2 пара тузов с королём обыгрывает пару тузов с дамой.'],
+ ['Контбет','c-bet cbet ставка продолжения баррель','Ставка на флопе того, кто последним повышал до флопа. Вторая ставка того же игрока на тёрне часто называется вторым баррелем.'],
+ ['Блеф-кетчер','bluff catcher блефкетчер блеф-кэтчер','Рука, с которой можно выиграть против блефа, но которая проигрывает ставкам соперника на добор.'],
+ ['Блокер','blocker блокеры','Твоя карта исключает сочетания у соперника. Если A♠ у тебя, у соперника не может быть флеша с A♠.'],
+ ['Натс','nuts натсы натсовый','Лучшая возможная комбинация на данном столе. На следующей общей карте она может поменяться.'],
+ ['Пара / сет','pair set тройка карманная пара','С Q♣ Q♦ у вас пара ещё до флопа. Если выйдет Q♥, получите сет — три дамы, две из которых у вас в руке.'],
+ ['Стрит','straight последовательность','Пять карт подряд по рангу. С 8♠ 7♠ на 6♦ 9♣ K♥ любая пятёрка или десятка закроет стрит.'],
+ ['Флеш','flush флэш масть','Пять карт одной масти. С A♥ 5♥ на K♥ 8♥ 2♣ у вас четыре червы, до флеша нужна ещё одна.'],
+ ['Фулл-хаус','full house фулл','Тройка и пара в лучших пяти картах. Три короля и две двойки побеждают любой флеш.'],
+ ['СНГ / MTT','снг sit and go sng мтт многостоловый турнир','СНГ — турнир, который начинается, когда наберутся участники. MTT — многостоловый турнир. Оба термина описывают формат игры.'],
+ ['Чек-рейз','check raise чекрейз','Вы пропустили ход, соперник поставил, вы повышаете его ставку в том же круге торговли.'],
+ ['Полярный диапазон','полярный поляризация','Очень сильные руки для добора и слабые руки для блефа. С руками средней силы игрок в этом примере чекает.'],
+ ['Добор / вэлью','value велью оплата','Ставка, которую готова уравнять более слабая рука. Сравни размер ставки и вероятность получить оплату.'],
+ ['Хедз-ап','heads up HU один на один','Два игрока остались в раздаче. Если и сам стол рассчитан на двоих, кнопка ставит малый блайнд и ходит первой до флопа.'],
+ ['VPIP / PFR','впип пфр статистика наблюдения','VPIP — доля раздач, где игрок добровольно вложил фишки до флопа. PFR — доля всех раздач, где он повышал до флопа.'],
+ ['Обозначения рук','suited offsuit s o K8o AJs T9s','s — одной масти, o — разных мастей. K8o может быть K♣ 8♦. T обозначает десятку, J — валета, Q — даму, K — короля, A — туза.'],
+ ['GTO / солвер','гто solver равновесие','Солвер рассчитывает стратегию для заданной модели игры. GTO — стратегия равновесия в такой модели.'],
+ ['Мультипот','multiway многосторонний банк','В раздаче трое или больше. Чтобы чистый блеф сразу выиграл банк, сбросить должны все соперники.']
+];
+
+const normalizeTerm=s=>String(s).toLowerCase().replaceAll('ё','е').trim();
+function bindGlossary(){
+const termDialog=document.createElement('dialog');
+termDialog.className='terms-dialog';termDialog.setAttribute('aria-labelledby','terms-heading');
+termDialog.innerHTML='<form method="dialog"><h2 id="terms-heading">Словарь за столом</h2><button class="ghost" aria-label="Закрыть словарь">Закрыть ×</button></form><label class="lookup">Найти слово или место<input type="search" placeholder="Например, HJ или ривер"></label><div class="term-results"></div>';
+document.body.append(termDialog);
+termDialog.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){event.preventDefault();termDialog.close();}
+});
+const lookup=termDialog.querySelector('input');
+const room=document.createElement('div');
+room.className='seat-lookup';
+termDialog.querySelector('.lookup').after(room);
+let lookupSeats=6;
+function seatMap(search){
+ const seats = tableSeats(lookupSeats);
+ const coords={2:[[50,14],[50,84]],3:[[50,14],[84,75],[16,75]],4:[[18,25],[82,25],[82,75],[18,75]],6:[[15,28],[50,14],[85,28],[85,73],[50,84],[15,73]]}[seats.length];
+ room.innerHTML='<small>Места в порядке хода до общих карт</small><div class="mini-felt">'+seats.map((seat,i)=>`<button type="button" data-find-seat="${seat}" aria-pressed="${search.toUpperCase()===seat}" style="left:${coords[i][0]}%;top:${coords[i][1]}%">${i+1} · ${seat==='BTN'&&seats.length===2?'BTN/SB':seat}</button>`).join('')+'</div>';
+}
+room.addEventListener('click',e=>{const b=e.target.closest('[data-find-seat]');if(!b)return;lookup.value=b.dataset.findSeat;listTerms(lookup.value);room.querySelector('[data-find-seat="'+lookup.value+'"]').focus();});
+function listTerms(search){
+ const words=normalizeTerm(search).split(/\s+/).filter(Boolean);
+ const exact=glossary.find(row=>normalizeTerm(row[0].split(' · ')[0])===normalizeTerm(search));
+ const list=exact?[exact]:glossary.filter(row=>words.every(word=>normalizeTerm(row.join(' ')).includes(word)));
+ const showMap=!words.length||Object.keys(seatGuide).some(seat=>list.some(row=>row[0].startsWith(seat+' · ')));
+ room.hidden=!showMap;if(showMap)seatMap(search);
+ const detail=(name,meaning)=>{
+  if(lookupSeats===2&&name.startsWith('BTN ·'))return 'При двух игроках здесь одновременно кнопка D и малый блайнд. До флопа ходит первым, после флопа — последним.';
+  if(lookupSeats===2&&name.startsWith('BB ·'))return 'Второй из двух игроков. До флопа отвечает после кнопки, после открытия общих карт действует первым.';
+  if(lookupSeats===4&&name.startsWith('UTG ·'))return 'При четырёх игроках на этом столе это первое место до флопа, непосредственно перед кнопкой.';
+  return meaning;
+ };
+ termDialog.querySelector('.term-results').innerHTML=list.map(([name,,meaning])=>`<div><h3>${name}</h3><p>${detail(name,meaning)}</p></div>`).join('')||'<p>Такого слова в словаре пока нет. Попробуй ввести его начало.</p>';
+}
+lookup.addEventListener('input',()=>listTerms(lookup.value));
+function openDefinition(word=''){
+ lookup.value=word;listTerms(word);
+ termDialog.showModal();lookup.focus();termDialog.scrollTop=0;
+}
+document.addEventListener('click',e=>{
+ const def=e.target.closest('[data-definition]');
+ if(def){lookupSeats=Number(def.dataset.seats)||6;openDefinition(def.dataset.definition);}
+ if(e.target===termDialog){const r=termDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)termDialog.close();}
+});
+}
+
+const inlineTerm=/(?<![\p{L}\d])(?:UTG|HJ|CO|BTN|SB|BB|BBA|SPR|ICM|EV|VPIP|PFR|GTO|ривер(?:е|а|у|ом)?|т[её]рн(?:е|а|у|ом)?|флоп(?:е|а|у|ом)?|префлоп(?:е|а|у|ом)?)(?![\p{L}\d])/giu;
+function markWords(main){
+ const candidates=main.querySelectorAll('.chapter>div>p,.deep p,.brief p,.study-case p,.quiz h3,.quiz .feedback,.verdict p,.felt figcaption');
+ for(const container of candidates){
+  const walker=document.createTreeWalker(container,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walker.nextNode())if(!walker.currentNode.parentElement.closest('a,button,summary,textarea'))nodes.push(walker.currentNode);
+  for(const node of nodes){
+   const str=node.nodeValue,matches=[...str.matchAll(inlineTerm)];if(!matches.length)continue;
+   const frag=document.createDocumentFragment();let offset=0;
+   for(const m of matches){const name=m[0],btn=document.createElement('button');btn.type='button';btn.className='word-help';btn.dataset.definition=name.replace(/(ривер|т[её]рн|флоп)(е|а|у|ом)$/iu,'$1');btn.textContent=name;frag.append(str.slice(offset,m.index),btn);offset=m.index+name.length;}
+   frag.append(str.slice(offset));node.replaceWith(frag);
+  }
+ }
+}
+function chapterWords(n){
+ return `<details class="local-terms"><summary>Слова этой главы</summary><dl class="hand-terms">${lessons[n-1].quick.terms.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><button type="button" class="ghost" data-definition="">Найти другое слово</button></details>`;
+}
+
+return { bindGlossary, markWords, chapterWords };
+})();
+
 // src/exercises/practice.js
 modules[41] = (() => {
 const { lessons, questions, draws, tasks } = modules[29];
 const { answered, isRight, record } = modules[31];
 const { felt } = modules[3];
 const { nfmt } = modules[2];
-const { draw } = modules[39];
-const { quiz } = modules[37];
-const { exportPanel } = modules[36];
+const { draw } = modules[38];
+const { quiz } = modules[36];
+const { exportPanel } = modules[35];
 
 function decisionTable(id){
  const {scene: original, chips, stackChips} = tasks.get(id).task;
@@ -8636,8 +8661,8 @@ modules[43] = (() => {
 const { lessons } = modules[29];
 const { cards } = modules[0];
 const { readLink } = modules[2];
-const { simpleTheory } = modules[34];
-const { chapterWords } = modules[33];
+const { simpleTheory } = modules[33];
+const { chapterWords } = modules[40];
 const { practiceView } = modules[41];
 const { trackFor } = modules[42];
 const { renderLab } = modules[5];
@@ -8709,16 +8734,16 @@ return { route, home, sidebar };
 modules[45] = (() => {
 const { library } = modules[30];
 const { initJournal } = modules[31];
-const { reviewPage, bindReport } = modules[36];
-const { diagnosis } = modules[38];
-const { bindExercises } = modules[40];
-const { bindTraining, training } = modules[35];
-const { bindGlossary, markWords } = modules[33];
+const { reviewPage, bindReport } = modules[35];
+const { diagnosis } = modules[37];
+const { bindExercises } = modules[39];
+const { bindTraining, training } = modules[34];
+const { bindGlossary, markWords } = modules[40];
 const { bindLabSettings } = modules[5];
 const { lesson } = modules[43];
 const { home, route, sidebar } = modules[44];
 const { rangeAtlasClick } = modules[15];
-const { bindVisualStory } = modules[34];
+const { bindVisualStory } = modules[33];
 
 const main = document.getElementById('content');
 const views = { home, library, review: reviewPage, diagnosis, training };
@@ -8728,6 +8753,7 @@ function render(navigate = false) {
   const content = r.page === 'lesson' ? lesson(r.n, r.mode, r.step) : views[r.page]();
   main.innerHTML = sidebar(r.n) + '<div class="lesson-body">' + content + '</div>';
   markWords(main);
+  observeTables();
   document.title = (main.querySelector('h1')?.textContent || 'Учебный стол') + ' · Учебный стол';
   document.querySelectorAll('.mast nav a').forEach(a => {
     if (a.hash === '#' + (r.page === 'lesson' ? 'lesson-1' : r.page)) a.setAttribute('aria-current', 'page');
@@ -8760,7 +8786,7 @@ bindLabSettings(main, route, focusControl);
 main.addEventListener('click', event => rangeAtlasClick(event, main));
 bindTraining(main, render, focusControl);
 bindGlossary();
-bindVisualStory(main, route);
+const observeTables=bindVisualStory(main);
 window.addEventListener('hashchange', () => render(true));
 render();
 })();

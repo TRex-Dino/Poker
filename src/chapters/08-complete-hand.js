@@ -28,6 +28,7 @@ const chapter = {
     frames: [
       {
         label: "Недорогой колл",
+        cue: { call: 400 },
         scene: {
           hero: "BTN",
           hand: ["8♠", "7♠"],
@@ -57,6 +58,7 @@ const chapter = {
       },
       {
         label: "Меньше ставка",
+        cue: { call: 200 },
         scene: {
           hero: "BTN",
           hand: ["8♠", "7♠"],

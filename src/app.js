@@ -19,6 +19,7 @@ function render(navigate = false) {
   const content = r.page === 'lesson' ? lesson(r.n, r.mode, r.step) : views[r.page]();
   main.innerHTML = sidebar(r.n) + '<div class="lesson-body">' + content + '</div>';
   markWords(main);
+  observeTables();
   document.title = (main.querySelector('h1')?.textContent || 'Учебный стол') + ' · Учебный стол';
   document.querySelectorAll('.mast nav a').forEach(a => {
     if (a.hash === '#' + (r.page === 'lesson' ? 'lesson-1' : r.page)) a.setAttribute('aria-current', 'page');
@@ -51,6 +52,6 @@ bindLabSettings(main, route, focusControl);
 main.addEventListener('click', event => rangeAtlasClick(event, main));
 bindTraining(main, render, focusControl);
 bindGlossary();
-bindVisualStory(main, route);
+const observeTables=bindVisualStory(main);
 window.addEventListener('hashchange', () => render(true));
 render();

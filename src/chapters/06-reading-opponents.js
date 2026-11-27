@@ -42,6 +42,7 @@ const chapter = {
     frames: [
       {
         label: "Редко блефует",
+        cue: {"label": "Блефы из 10 ставок", "units": 2, "total": 10},
         scene: {
           hero: "BTN",
           hand: ["A♥", "J♠"],
@@ -71,6 +72,7 @@ const chapter = {
       },
       {
         label: "Чаще блефует",
+        cue: {"label": "Блефы из 10 ставок", "units": 4, "total": 10},
         scene: {
           hero: "BTN",
           hand: ["A♥", "J♠"],

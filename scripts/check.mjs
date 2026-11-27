@@ -47,7 +47,15 @@ for (const [index, chapter] of lessons.entries()) {
   assert(tests.length > 0, 'Глава ' + n + ' без практики');
   if (chapter.stepLabels) assert.equal(chapter.stepLabels.length, tests.length, 'Глава ' + n + ' — подписи шагов');
 
-  for (const frame of quick.frames) checkScene('Глава ' + n + ' / ' + frame.label, frame.scene);
+  for (const { label, scene, cue } of quick.frames) {
+    const where = 'Глава ' + n + ' / ' + label;
+    checkScene(where, scene);
+    if (!cue) continue;
+    if (cue.cards) checkCards(where, [...scene.hand, ...scene.boardCards, ...cue.cards]);
+    else if (cue.call !== undefined) assert(cue.call > 0 && Number.isFinite(scene.pot), where);
+    else if (cue.units !== undefined) assert(Number.isInteger(cue.units) && Number.isInteger(cue.total) && cue.total > 0 && cue.units >= 0 && cue.units <= cue.total, where);
+    else assert(Number.isFinite(cue.percent) && cue.percent >= 0 && cue.percent <= 100, where);
+  }
   scenes += quick.frames.length;
   if (lab.variants) {
     assert(lab.variants.length > 0, 'Глава ' + n + ' без вариантов разбора');

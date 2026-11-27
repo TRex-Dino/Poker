@@ -21,6 +21,7 @@ const chapter = {
     frames: [
       {
         label: "60% побед",
+        cue: {"label": "Шанс победы в раздаче", "percent": 60},
         scene: {
           hero: "BB",
           hand: ["A♥", "Q♠"],
@@ -48,6 +49,7 @@ const chapter = {
       },
       {
         label: "75% побед",
+        cue: {"label": "Шанс победы в раздаче", "percent": 75},
         scene: {
           hero: "BB",
           hand: ["A♥", "Q♠"],

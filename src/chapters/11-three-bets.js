@@ -22,6 +22,7 @@ const chapter = {
     frames: [
       {
         label: "Узкий олл-ин",
+        cue: {"label": "Шанс валетов против олл-ина", "percent": 36},
         scene: {
           hero: "BTN",
           hand: ["J♥", "J♠"],
@@ -51,6 +52,7 @@ const chapter = {
       },
       {
         label: "Больше слабых рук",
+        cue: {"label": "Шанс валетов против олл-ина", "percent": 48},
         scene: {
           hero: "BTN",
           hand: ["J♥", "J♠"],

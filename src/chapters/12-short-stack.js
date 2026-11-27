@@ -21,6 +21,7 @@ const chapter = {
     frames: [
       {
         label: "Сдаётся в 25%",
+        cue: {"label": "Соперник сбросит на олл-ин", "percent": 25},
         scene: {
           hero: "BB",
           hand: ["5♥", "5♠"],
@@ -50,6 +51,7 @@ const chapter = {
       },
       {
         label: "Сдаётся в 65%",
+        cue: {"label": "Соперник сбросит на олл-ин", "percent": 65},
         scene: {
           hero: "BB",
           hand: ["5♥", "5♠"],

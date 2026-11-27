@@ -21,6 +21,7 @@ const chapter = {
     frames: [
       {
         label: "Выигрышных карт · 12",
+        cue: {"label": "Выигрышные карты из 46 неизвестных", "units": 12, "total": 46},
         scene: {
           hero: "BB",
           hand: ["9♦", "8♦"],
@@ -50,6 +51,7 @@ const chapter = {
       },
       {
         label: "Выигрышных карт · 11",
+        cue: {"label": "Выигрышные карты из 46 неизвестных", "units": 11, "total": 46},
         scene: {
           hero: "BB",
           hand: ["9♦", "8♦"],

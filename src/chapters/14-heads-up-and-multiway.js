@@ -21,6 +21,7 @@ const chapter = {
     frames: [
       {
         label: "Большой часто платит",
+        cue: {"label": "Большой блайнд сбросит вслед за малым", "percent": 40},
         scene: {
           hero: "BTN",
           hand: ["6♣", "5♣"],
@@ -50,6 +51,7 @@ const chapter = {
       },
       {
         label: "Большой чаще сдаётся",
+        cue: {"label": "Большой блайнд сбросит вслед за малым", "percent": 65},
         scene: {
           hero: "BTN",
           hand: ["6♣", "5♣"],

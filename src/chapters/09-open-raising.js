@@ -23,6 +23,7 @@ const chapter = {
     frames: [
       {
         label: "Малый часто сдаётся",
+        cue: {"label": "Как часто малый блайнд сбросит", "percent": 80},
         scene: {
           hero: "BTN",
           hand: ["A♣", "7♦"],
@@ -52,6 +53,7 @@ const chapter = {
       },
       {
         label: "Малый защищается",
+        cue: {"label": "Как часто малый блайнд сбросит", "percent": 50},
         scene: {
           hero: "BTN",
           hand: ["A♣", "7♦"],

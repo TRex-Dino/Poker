@@ -63,6 +63,7 @@ const chapter = {
     frames: [
       {
         label: "Против пары",
+        cue: {"label": "Показанные карты соперника", "cards": ["K♠", "Q♦"]},
         scene: {
           hero: "BTN",
           hand: ["A♥", "5♥"],
@@ -91,6 +92,7 @@ const chapter = {
       },
       {
         label: "Против сета",
+        cue: {"label": "Показанные карты соперника", "cards": ["K♠", "K♦"]},
         scene: {
           hero: "BTN",
           hand: ["A♥", "5♥"],

@@ -1413,46 +1413,36 @@ th {
   padding: 0 0 16px;
 }
 
-.frame-picker {
-  display: flex;
-  align-items: stretch;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 0 0 11px;
+/* Both examples stay visible, with seats anchored to the dealer button. */
+.comparison-pair,.comparison-answers {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));
+  gap:14px;
 }
-
-.frame-picker button,.compare {
-  font-weight: 650;
-  border: 1px solid #acbbc9;
-  border-radius: 7px;
-  color: var(--ink);
-  background: #fff;
-  padding: 7px 12px;
-}
-
-.frame-picker button[aria-pressed=true] {
-  background: #263c56;
-  color: white;
-  border-color: #263c56;
-}
-
-.picture-layout {
-  display: grid;
-  grid-template-columns: minmax(0,1.25fr) minmax(210px,.75fr);
-  align-items: start;
-  gap: 18px;
-}
-
-.prediction {
-  padding: 15px 0;
-}
-
-.prediction h2 {
-  font-size: clamp(19px,2.2vw,27px);
-  line-height: 1.2;
-  margin: 0 0 15px;
-}
-
+.example-table {min-width:0}
+.example-table h2 {font-size:clamp(18px,2vw,24px);margin:0 0 6px}
+.example-table .felt {padding:12px;border-radius:12px}
+.example-table .surface {height:clamp(157px,15vw,198px)}
+.example-table .scene-street {background:none;border:0;border-bottom:1px dotted;color:#fff;font-weight:700;padding:0}
+.example-table .player small {white-space:normal;max-width:98px}
+.example-table .player.folded {border-style:dashed}
+.example-table .hole {margin-left:0}
+.example-table .chance,.count-cue,.shown-hand {margin:8px 0}
+.shown-hand,.count-cue>div:first-child {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.shown-hand .card {width:32px;height:43px;font-size:19px}
+.pot-parts {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin:8px 0;font-size:14px}
+.pot-parts>div {display:flex;width:100%;height:12px;gap:2px}
+.pot-parts i:first-child {background:#346889;border-radius:4px 0 0 4px}
+.pot-parts i:last-child {background:#b87529;border-radius:0 4px 4px 0}
+.count-cue b {white-space:nowrap}
+.unit-marks {display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.unit-marks i {width:9px;height:9px;background:#d2dce5;border-radius:2px}
+.unit-marks .on {background:#326b83}
+.shared-conditions,.comparison-answers {margin-top:12px}
+.prediction {padding:12px 14px;background:#e9eff3;border-radius:9px;min-width:0}
+.prediction h3 {font-size:16px;margin:0 0 6px}
+.prediction .predict-question {font-weight:650;margin-top:8px}
+.scene-notes summary {font-weight:650}
 .reveal summary {
   font-weight: 700;
   color: #254771;
@@ -1509,10 +1499,6 @@ th {
   background: #346889;
 }
 
-.compare {
-  margin-top: 12px;
-  text-align: left;
-}
 
 .quick-notes {
   display: grid;
@@ -1631,20 +1617,6 @@ th {
 }
 
 @media(max-width:700px) {
-  .picture-layout {
-    grid-template-columns: minmax(0,1fr);
-    gap: 7px;
-  }
-  .prediction {
-    padding: 6px 0;
-  }
-  .prediction h2 {
-    margin: 0 0 5px;
-    font-size: 20px;
-  }
-  .frame-picker button,.compare {
-    font-size: 14px;
-  }
   .mast nav {
     column-gap: 12px;
     row-gap: 0;
@@ -1654,12 +1626,6 @@ th {
   }
   .quick-notes {
     gap: 6px;
-  }
-  .picture .surface {
-    height: 180px;
-  }
-  .frame-picker {
-    margin-bottom: 7px;
   }
 }
 
